@@ -1,0 +1,117 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny all paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Schema validator for ConversionRecord
+    function isValidConversionRecord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.category is string &&
+             data.category in ['LENGTH', 'WEIGHT', 'TEMPERATURE'] &&
+             data.inputValue is number &&
+             data.fromUnit is string &&
+             data.fromUnit.size() >= 1 &&
+             data.fromUnit.size() <= 16 &&
+             data.toUnit is string &&
+             data.toUnit.size() >= 1 &&
+             data.toUnit.size() <= 16 &&
+             data.resultValue is number &&
+             data.starred is bool &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 120)) &&
+             data.clientUpdatedAtMs is int &&
+             data.clientUpdatedAtMs >= 0 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/conversions/{recordId} {
+      // User-scoped subcollection read rules
+      allow get: if isOwner(userId) && isValidId(recordId);
+      allow list: if isOwner(userId);
+
+      // CREATE: strict required & allowed keysets + schema validation
+      allow create: if isOwner(userId) &&
+                       isValidId(recordId) &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'category',
+                         'inputValue',
+                         'fromUnit',
+                         'toUnit',
+                         'resultValue',
+                         'starred',
+                         'clientUpdatedAtMs',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'category',
+                         'inputValue',
+                         'fromUnit',
+                         'toUnit',
+                         'resultValue',
+                         'starred',
+                         'note',
+                         'clientUpdatedAtMs',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       isValidConversionRecord(incoming(), userId);
+
+      // UPDATE: Action-based update preserving immutable fields (userId, createdAt, conversion values)
+      allow update: if isOwner(userId) &&
+                       isValidId(recordId) &&
+                       isValidConversionRecord(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().category == existing().category &&
+                       incoming().inputValue == existing().inputValue &&
+                       incoming().fromUnit == existing().fromUnit &&
+                       incoming().toUnit == existing().toUnit &&
+                       incoming().resultValue == existing().resultValue &&
+                       (
+                         // Action: Toggle favorite or edit note
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'starred',
+                           'note',
+                           'clientUpdatedAtMs',
+                           'updatedAt'
+                         ])
+                       );
+
+      // DELETE: owner can delete their own conversion record
+      allow delete: if isOwner(userId) && isValidId(recordId);
+    }
+  }
+}

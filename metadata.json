@@ -1,0 +1,6 @@
+{
+  "name": "Unit Converter",
+  "description": "A Material Design 3 multi-screen unit converter for length, weight, and temperature with offline-first Room and Firebase cloud synchronization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

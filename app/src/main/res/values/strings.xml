@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Unit Converter</string>
+    <string name="nav_converters">Converters</string>
+    <string name="nav_history">History</string>
+    <string name="action_back">Navigate back</string>
+    <string name="action_swap_units">Swap units</string>
+    <string name="action_sync_now">Sync now</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_save_conversion">Save to History</string>
+    <string name="auth_headline">Precision Unit Converter</string>
+    <string name="auth_subtitle">Convert length, weight, and temperature with offline-first Room storage and real-time cloud sync across your devices.</string>
+    <string name="sync_status_synced">Synced</string>
+    <string name="sync_status_syncing">Syncing…</string>
+    <string name="sync_status_offline">Offline • Saved locally</string>
+    <string name="empty_history_title">No saved conversions yet</string>
+    <string name="empty_history_body">Convert any value in Length, Weight, or Temperature and tap Save to History. Your records work offline and sync automatically when online.</string>
+</resources>

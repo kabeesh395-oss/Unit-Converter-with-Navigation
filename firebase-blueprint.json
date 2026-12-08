@@ -1,0 +1,78 @@
+{
+  "entities": {
+    "ConversionRecord": {
+      "title": "ConversionRecord",
+      "description": "A saved unit conversion record synchronized offline-first between local Room storage and Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the owner."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["LENGTH", "WEIGHT", "TEMPERATURE"],
+          "description": "Unit conversion category."
+        },
+        "inputValue": {
+          "type": "number",
+          "description": "Numeric input value entered by the user."
+        },
+        "fromUnit": {
+          "type": "string",
+          "description": "Source unit code (e.g., km, lb, C)."
+        },
+        "toUnit": {
+          "type": "string",
+          "description": "Target unit code (e.g., m, kg, F)."
+        },
+        "resultValue": {
+          "type": "number",
+          "description": "Exact computed output value prior to display rounding."
+        },
+        "starred": {
+          "type": "boolean",
+          "description": "Whether the user pinned/starred this conversion."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional user label or note (max 120 characters)."
+        },
+        "clientUpdatedAtMs": {
+          "type": "integer",
+          "description": "Client epoch millisecond timestamp used for offline-first last-write-wins merge."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp populated via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp populated via FieldValue.serverTimestamp() on create and update."
+        }
+      },
+      "required": [
+        "userId",
+        "category",
+        "inputValue",
+        "fromUnit",
+        "toUnit",
+        "resultValue",
+        "starred",
+        "clientUpdatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/conversions/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/ConversionRecord"
+      },
+      "description": "Per-user saved unit conversion history and favorites synced across devices."
+    }
+  }
+}
